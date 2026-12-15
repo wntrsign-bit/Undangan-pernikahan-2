@@ -430,37 +430,58 @@
     // 3. LOGIKA COUNTDOWN ACARA
     // -----------------------------------------------------------------
     // Tentukan tanggal & waktu acara (Format: YYYY-MM-DDTHH:mm:ss)
-    const eventDate = new Date("2027-01-30T16:00:00").getTime();
+    const eventDate = new Date(2027, 0, 30, 18, 30, 0).getTime();
 
-    const countdownTimer = setInterval(function() {
-      const now = new Date().getTime();
-      const distance = eventDate - now;
+function updateCountdown() {
+  const now = new Date().getTime();
+  const distance = eventDate - now;
 
-      // Hitung Hari, Jam, Menit, dan Detik
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+  const daysEl = document.getElementById("days");
+  const hoursEl = document.getElementById("hours");
+  const minutesEl = document.getElementById("minutes");
+  const secondsEl = document.getElementById("seconds");
+  const statusEl = document.getElementById("event-status");
 
-      // Tampilkan hasil ke elemen HTML jika waktu belum lewat
-      if (distance > 0) {
-        document.getElementById("days").innerText = days;
-        document.getElementById("hours").innerText = hours;
-        document.getElementById("minutes").innerText = minutes;
-        document.getElementById("seconds").innerText = seconds;
-      } else {
-        // Jika acara SUDAH LEWAT:
-        // Tetap tampilkan angka 0 dan tambahkan pesan "Acara telah selesai"
-        document.getElementById("days").innerText = 0;
-        document.getElementById("hours").innerText = 0;
-        document.getElementById("minutes").innerText = 0;
-        document.getElementById("seconds").innerText = 0;
-        
-        document.getElementById("event-status").innerText = "Acara telah selesai";
-        clearInterval(countdownTimer); // Hentikan timer
-      }
-    }, 1000);
+  if (!daysEl || !hoursEl || !minutesEl || !secondsEl) {
+    console.error("Elemen countdown tidak ditemukan");
+    return;
+  }
 
+  if (distance <= 0) {
+    daysEl.innerText = "0";
+    hoursEl.innerText = "0";
+    minutesEl.innerText = "0";
+    secondsEl.innerText = "0";
+
+    if (statusEl) {
+      statusEl.innerText = "Acara telah selesai";
+    }
+    return;
+  }
+
+  daysEl.innerText = Math.floor(
+    distance / (1000 * 60 * 60 * 24)
+  );
+
+  hoursEl.innerText = Math.floor(
+    (distance / (1000 * 60 * 60)) % 24
+  );
+
+  minutesEl.innerText = Math.floor(
+    (distance / (1000 * 60)) % 60
+  );
+
+  secondsEl.innerText = Math.floor(
+    (distance / 1000) % 60
+  );
+
+  if (statusEl) {
+    statusEl.innerText = "";
+  }
+}
+
+updateCountdown();
+const countdownTimer = setInterval(updateCountdown, 1000);
 
     // -----------------------------------------------------------------
     // 4. KONEKSI FORM RSVP KE GOOGLE APPS SCRIPT & SPREADSHEET
